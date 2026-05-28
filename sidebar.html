@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RugScanner Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0a0a0f;--bg2:#0f0f1a;--bg3:#141428;--border:#1e1e3a;
+      --accent:#00ff88;--accent2:#7c3aed;--warn:#f59e0b;--danger:#ef4444;
+      --text:#e2e8f0;--muted:#64748b;
+      --bar1:#22c55e;--bar2:#84cc16;--bar3:#f59e0b;--bar4:#f97316;--bar5:#ef4444;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+   body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;font-size:13px;width:340px;min-height:100vh;overflow-x:hidden;}
+    .header{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;}
+    .logo{width:30px;height:30px;border-radius:7px;flex-shrink:0;display:block;}
+    .header-text h1{font-size:14px;font-weight:800;letter-spacing:.06em;}
+    .header-text p{font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:.08em;}
+    .header-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+    .user-email{font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .btn-signout{font-size:9px;color:var(--muted);background:none;border:none;cursor:pointer;font-family:'Space Mono',monospace;text-decoration:underline;}
+    .login-screen{padding:32px 20px;display:flex;flex-direction:column;gap:14px;}
+    .login-screen h2{font-size:20px;font-weight:800;}
+    .login-screen p{font-size:12px;color:var(--muted);line-height:1.6;}
+    .form-group{display:flex;flex-direction:column;gap:5px;}
+    .form-group label{font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;}
+    .form-group input{padding:9px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none;}
+    .form-group input:focus{border-color:var(--accent);}
+    .btn{width:100%;padding:10px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;border:none;}
+    .btn-primary{background:var(--accent);color:#000;}
+    .btn:disabled{opacity:.4;cursor:not-allowed;}
+    .auth-error{font-size:11px;color:var(--danger);font-family:'Space Mono',monospace;min-height:16px;}
+    .ca-error{font-size:10px;color:var(--danger);font-family:'Space Mono',monospace;min-height:14px;}
+    .auth-switch{font-size:11px;color:var(--muted);text-align:center;}
+    .auth-switch a{color:var(--accent);cursor:pointer;}
+    .scan-section{padding:14px;display:flex;flex-direction:column;gap:8px;}
+    .scan-hint{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;line-height:1.5;}
+    .scan-btns{display:flex;gap:8px;}
+    .btn-scan{flex:1;padding:11px 12px;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;cursor:pointer;}
+    .btn-quick{background:var(--accent);color:#000;}
+    .btn-quick:hover{background:#00cc6e;}
+    .btn-deep{background:transparent;color:var(--accent2);border:1px solid var(--accent2);}
+    .btn-deep:hover{background:rgba(124,58,237,.1);}
+    .pro-badge{font-size:9px;background:var(--accent2);color:white;padding:1px 4px;border-radius:3px;margin-left:4px;font-family:'Space Mono',monospace;}
+    .btn-scan:disabled{opacity:.4;cursor:not-allowed;}
+    #status{padding:2px 14px 8px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);min-height:20px;}
+    #status.scanning{color:var(--accent);}
+    #status.error{color:var(--danger);}
+    #results{padding:0 14px 20px;}
+    .risk-meter{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+    .risk-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+    .risk-label{font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+    .risk-verdict{font-size:17px;font-weight:800;letter-spacing:-.02em;}
+    .verdict-1{color:var(--bar1);}.verdict-2{color:var(--bar2);}.verdict-3{color:var(--bar3);}.verdict-4{color:var(--bar4);}.verdict-5{color:var(--bar5);}
+    .risk-score{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;text-align:right;}
+    .risk-score span{font-size:12px;color:var(--muted);}
+    .bars-container{display:flex;gap:5px;align-items:flex-end;height:34px;margin-bottom:5px;}
+    .bar{flex:1;border-radius:4px;background:var(--bg3);border:1px solid var(--border);}
+    .bar:nth-child(1){height:40%;}.bar:nth-child(2){height:55%;}.bar:nth-child(3){height:70%;}.bar:nth-child(4){height:85%;}.bar:nth-child(5){height:100%;}
+    .bar.active-1{background:var(--bar1);border-color:var(--bar1);}
+    .bar.active-2{background:var(--bar2);border-color:var(--bar2);}
+    .bar.active-3{background:var(--bar3);border-color:var(--bar3);}
+    .bar.active-4{background:var(--bar4);border-color:var(--bar4);}
+    .bar.active-5{background:var(--bar5);border-color:var(--bar5);box-shadow:0 0 8px rgba(239,68,68,.5);}
+    .bar-labels{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:8px;color:var(--muted);}
+    .no-buy-alert{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);border-radius:8px;padding:10px 12px;margin-bottom:10px;display:none;}
+    .no-buy-alert.visible{display:block;}
+    .no-buy-alert h3{font-size:11px;font-weight:700;color:var(--danger);margin-bottom:5px;}
+    .no-buy-alert li{font-size:10px;color:#fca5a5;font-family:'Space Mono',monospace;list-style:none;padding-left:12px;position:relative;margin-bottom:2px;}
+    .no-buy-alert li::before{content:'✕';position:absolute;left:0;color:var(--danger);}
+    .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+    .stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 10px;}
+    .stat-label{font-size:8px;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px;}
+    .stat-value{font-size:15px;font-weight:700;}
+    .good{color:var(--accent);}.warn{color:var(--warn);}.danger{color:var(--danger);}
+    .divider{height:1px;background:var(--border);margin:10px 0;}
+    .flags-section h2{font-size:10px;font-weight:600;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px;}
+    .flag-list{display:flex;flex-direction:column;gap:5px;}
+    .flag-item{background:var(--bg2);border-radius:8px;padding:9px 11px;border-left:3px solid;cursor:pointer;}
+    .flag-item:hover{background:var(--bg3);}
+    .flag-item.low{border-color:#64748b;}.flag-item.medium{border-color:var(--warn);}.flag-item.high{border-color:var(--bar4);}.flag-item.critical{border-color:var(--danger);}
+    .flag-text{font-size:11px;font-weight:600;margin-bottom:2px;}
+    .flag-item.low .flag-text{color:#94a3b8;}.flag-item.medium .flag-text{color:var(--warn);}.flag-item.high .flag-text{color:var(--bar4);}.flag-item.critical .flag-text{color:var(--danger);}
+    .flag-detail{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;display:none;margin-top:3px;}
+    .flag-item.expanded .flag-detail{display:block;}
+    .flag-sev{font-size:8px;text-transform:uppercase;letter-spacing:.1em;font-family:'Space Mono',monospace;float:right;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.05);color:var(--muted);}
+    .ai-section{margin-top:10px;}
+    .btn-ai{width:100%;padding:11px;border-radius:8px;background:linear-gradient(135deg,var(--accent2),#4f46e5);color:white;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+    .btn-ai:disabled{opacity:.4;cursor:not-allowed;}
+    .ai-result{margin-top:10px;background:var(--bg2);border:1px solid var(--accent2);border-radius:10px;padding:14px;font-size:12px;line-height:1.7;display:none;}
+    .ai-result.visible{display:block;}
+    .ai-label{font-size:9px;color:var(--accent2);font-family:'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+    .upgrade-prompt{background:var(--bg2);border:1px solid var(--accent2);border-radius:10px;padding:14px;text-align:center;margin-top:10px;}
+    .upgrade-prompt p{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6;}
+    .btn-upgrade{display:inline-block;padding:9px 20px;background:var(--accent2);color:white;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;border:none;cursor:pointer;}
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+    .empty-state .icon{font-size:32px;margin-bottom:12px;}
+    .empty-state h2{font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;}
+    .empty-state p{font-size:11px;line-height:1.6;}
+
+    .funder-alert{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:8px;margin-bottom:10px;}
+    .funder-alert.critical{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);}
+    .funder-alert.warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);}
+    .funder-icon{font-size:14px;margin-top:1px;}
+    .funder-name{font-size:12px;font-weight:700;font-family:'Space Mono',monospace;color:var(--text);}
+    .funder-detail{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:2px;}
+    ::-webkit-scrollbar{width:4px;}
+    ::-webkit-scrollbar-track{background:var(--bg);}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <img class="logo" src="icons/icon128.png" alt="RugScanner Pro" />
+  <div class="header-text">
+    <h1>RUGSCANNER PRO</h1>
+    <p>SOLANA RUG DETECTOR</p>
+  </div>
+  <div class="header-right" id="headerRight" style="display:none;">
+    <span class="user-email" id="headerEmail"></span>
+    <button class="btn-signout" id="btnSignOut">sign out</button>
+  </div>
+</div>
+
+<div id="loginScreen" class="login-screen">
+  <div>
+    <h2 id="authTitle">Welcome back</h2>
+    <p id="authSubtitle" style="margin-top:6px;">Log in to use RugScanner Pro</p>
+  </div>
+  <div class="form-group">
+    <label>Email</label>
+    <input type="email" id="authEmail" placeholder="you@example.com" />
+  </div>
+  <div class="form-group">
+    <label>Password</label>
+    <input type="password" id="authPassword" placeholder="Password" />
+  </div>
+  <button class="btn btn-primary" id="authBtn">Log in</button>
+  <div class="auth-error" id="authError"></div>
+  <div class="auth-switch" id="authSwitch">
+    Don't have an account? <a id="authSwitchLink">Sign up free</a>
+  </div>
+</div>
+
+<div id="appScreen" style="display:none;">
+  <div class="scan-section">
+    <div class="scan-hint">Open the token's Holders tab on trade.padre.gg, paste its CA below, then hit Scan.</div>
+    <div class="form-group">
+      <label>Contract Address</label>
+      <input type="text" id="caInput" placeholder="Paste token CA (e.g. 7GCi...pump)" autocomplete="off" spellcheck="false" />
+      <div class="ca-error" id="caError"></div>
+    </div>
+    <div class="scan-btns">
+      <button class="btn-scan btn-quick" id="btnQuick">Ask The Agent</button>
+    </div>
+  </div>
+  <div id="status"></div>
+  <div id="results">
+    <div class="empty-state">
+      <div class="icon">🛡️</div>
+      <h2>Ready to scan</h2>
+      <p>Paste the token's contract address above and ask The Agent. Make sure the Holders tab is open on trade.padre.gg.</p>
+    </div>
+  </div>
+</div>
+
+<script src="sidebar.js"></script>
+</body>
+</html>
