@@ -257,10 +257,39 @@
   }
 
   // ───────────────────────────────────────────────────────────────────
-  // Main scrape — orchestrates scrolling and merges all extractors
+  // Site detection + scrape dispatch
   // ───────────────────────────────────────────────────────────────────
 
+  // Returns which supported site we're on, or null. Used to pick the right
+  // scraping engine — Padre and Axiom have completely different DOM structures.
+  function detectSite() {
+    const h = location.hostname.toLowerCase();
+    if (h.includes('trade.padre.gg')) return 'padre';
+    if (h.includes('axiom.trade')) return 'axiom';
+    return null;
+  }
+
+  // Dispatcher: content.js always calls scrapeHolders(); this routes to the
+  // correct engine based on the current site.
   async function scrapeHolders() {
+    const site = detectSite();
+    console.log(`[RugScanner] Detected site: ${site || 'unsupported'}`);
+    if (site === 'padre') return scrapePadreHolders();
+    if (site === 'axiom') return scrapeAxiomHolders();
+    throw new Error('Unsupported site — open a token on trade.padre.gg or axiom.trade.');
+  }
+
+  // Axiom engine — not built yet. The Axiom Update will build the holder-tab
+  // scraper here once we've mapped Axiom's DOM structure.
+  async function scrapeAxiomHolders() {
+    throw new Error('Axiom support is coming soon — holder scraping for axiom.trade is not built yet.');
+  }
+
+  // ───────────────────────────────────────────────────────────────────
+  // Padre engine — orchestrates scrolling and merges all extractors
+  // ───────────────────────────────────────────────────────────────────
+
+  async function scrapePadreHolders() {
     await ensureHoldersTab();
     await sleep(800);
 

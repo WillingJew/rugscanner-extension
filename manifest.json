@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "RugScanner Pro",
   "version": "1.9.0",
-  "description": "Real-time rug pull detection for trade.padre.gg",
+  "description": "Real-time rug pull detection for trade.padre.gg and axiom.trade",
   "permissions": [
     "activeTab",
     "scripting",
@@ -12,6 +12,7 @@
   ],
   "host_permissions": [
     "https://trade.padre.gg/*",
+    "https://axiom.trade/*",
     "https://rugscanner-production-1a92.up.railway.app/*"
   ],
   "background": {
@@ -19,13 +20,13 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://trade.padre.gg/*"],
+      "matches": ["https://trade.padre.gg/*", "https://axiom.trade/*"],
       "js": ["scraper.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://trade.padre.gg/*"],
+      "matches": ["https://trade.padre.gg/*", "https://axiom.trade/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
     }

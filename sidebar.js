@@ -100,7 +100,16 @@ async function signOut() {
   showLogin();
 }
  
-// Send message to content.js on the active padre tab.
+// Returns which supported site a URL belongs to, or null.
+// Keep this in sync with detectSite() in scraper.js and content.js.
+function detectSite(url) {
+  const u = (url || '').toLowerCase();
+  if (u.includes('trade.padre.gg')) return 'padre';
+  if (u.includes('axiom.trade')) return 'axiom';
+  return null;
+}
+
+// Send message to content.js on the active supported tab.
 // CA is now provided by the user via the input box, so we skip URL/fiber detection
 // and resolve-mint entirely — that whole pipeline is what was returning wrong addresses.
 function sendToContentScript(message) {
@@ -108,8 +117,9 @@ function sendToContentScript(message) {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const tab = tabs[0];
       if (!tab) return reject(new Error('No active tab'));
-      if (!tab.url?.includes('trade.padre.gg')) {
-        return reject(new Error('Go to trade.padre.gg first'));
+      const site = detectSite(tab.url);
+      if (!site) {
+        return reject(new Error('Go to trade.padre.gg or axiom.trade first'));
       }
 
       // Ping content script, inject if needed, then send scan

@@ -5,6 +5,15 @@
 
 const BACKEND_URL = 'https://rugscanner-production-1a92.up.railway.app';
 
+// Which supported site we're on. Keep in sync with detectSite() in
+// scraper.js and sidebar.js.
+function detectSite() {
+  const h = location.hostname.toLowerCase();
+  if (h.includes('trade.padre.gg')) return 'padre';
+  if (h.includes('axiom.trade')) return 'axiom';
+  return null;
+}
+
 function getTokenCA() {
   const match = window.location.pathname.match(/\/([1-9A-HJ-NP-Za-km-z]{32,44})(?:\/|$)/);
   return match ? match[1] : null;
@@ -41,9 +50,10 @@ function callScraper(timeoutMs = 30000) {
 // ───────────────────────────────────────────────────────────────────
 
 async function runScan(authToken, mode, overrideCA) {
+  const site = detectSite();
   const ca = overrideCA || getTokenCA();
   if (!ca) throw new Error('Could not detect token CA — are you on a token page?');
-  console.log('[RugScanner] CA:', ca, '| mode:', mode);
+  console.log('[RugScanner] CA:', ca, '| mode:', mode, '| site:', site);
 
   const scrape = await callScraper();
   const { holders, holderCount, flags, lpRank, clockIconCount, maxClockNumber, insiderCount, freshWalletCount, bundlerCount, axiomCount, terminalCount } = scrape;
@@ -69,7 +79,8 @@ async function runScan(authToken, mode, overrideCA) {
       bundlerCount,
       axiomCount,
       terminalCount,
-      source: 'padre_scrape_v7',
+      site,
+      source: `${site || 'unknown'}_scrape_v7`,
     }),
   });
 
